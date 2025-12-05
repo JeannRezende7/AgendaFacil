@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/public.css">
+  <style>
+    body { background-color: <%= loja.corPrimaria || '#4F46E5' %>15; }
+    .btn-primary { background-color: <%= loja.corPrimaria || '#4F46E5' %>; }
+    .horario-btn.selected { background-color: <%= loja.corPrimaria || '#4F46E5' %>; border-color: <%= loja.corPrimaria || '#4F46E5' %>; }
+    .calendario-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-gray); border-radius: 8px; }
+    .calendario-header button { background: white; border: 1px solid var(--border-gray); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .calendario-header button:hover { background: var(--bg-gray); }
+    .calendario-mes-ano { font-weight: 600; font-size: 1.1rem; }
+    .calendario-dias-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; margin-bottom: 0.5rem; text-align: center; font-weight: 600; font-size: 0.75rem; color: var(--text-light); }
+    .calendario-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; }
+    .calendario-dia { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-gray); border-radius: 6px; cursor: pointer; transition: all 0.2s; background: white; }
+    .calendario-dia:hover:not(.desabilitado) { background: <%= loja.corPrimaria || '#4F46E5' %>20; border-color: <%= loja.corPrimaria || '#4F46E5' %>; }
+    .calendario-dia.selecionado { background: <%= loja.corPrimaria || '#4F46E5' %>; color: white; border-color: <%= loja.corPrimaria || '#4F46E5' %>; font-weight: 600; }
+    .calendario-dia.desabilitado { opacity: 0.3; cursor: not-allowed; background: var(--bg-gray); }
+    .calendario-dia.outro-mes { opacity: 0.3; }
+  </style>
+</head>
+<body>
+  <div class="agendar-container">
+    <div class="loja-header">
+      <% if (loja.logo) { %><img src="<%= loja.logo %>" alt="<%= loja.nome %>" class="loja-logo"><% } %>
+      <h1 class="loja-nome"><%= loja.nome %></h1>
+      <p class="loja-info"><%= loja.telefone %></p>
+    </div>
+    <div class="card">
+      <% if (erro) { %><div class="alert alert-error"><%= erro %></div><% } %>
+      <form method="POST" action="/agendar/<%= loja.id %>" id="formAgendamento">
+        <h3 style="margin-bottom: 1rem;">Seus Dados</h3>
+        <div class="form-group">
+          <label for="nome" class="form-label <%= loja.tipoCamposCliente.nome.obrigatorio ? 'required' : '' %>">Nome</label>
+          <input type="text" id="nome" name="nome" class="form-input" <%= loja.tipoCamposCliente.nome.obrigatorio ? 'required' : '' %>>
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label for="email" class="form-label <%= loja.tipoCamposCliente.email.obrigatorio ? 'required' : '' %>">E-mail</label>
+            <input type="email" id="email" name="email" class="form-input" <%= loja.tipoCamposCliente.email.obrigatorio ? 'required' : '' %>>
+          </div>
+          <div class="form-group">
+            <label for="telefone" class="form-label <%= loja.tipoCamposCliente.telefone.obrigatorio ? 'required' : '' %>">Telefone</label>
+            <input type="tel" id="telefone" name="telefone" class="form-input" <%= loja.tipoCamposCliente.telefone.obrigatorio ? 'required' : '' %>>
+          </div>
+        </div>
+        <% if (loja.configuracoes.usaServicos !== false) { %>
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border-gray);">
+        <h3 style="margin-bottom: 1rem;">Escolha o Serviço</h3>
+        <div class="form-group">
+          <label for="servicoId" class="form-label required">Serviço</label>
+          <select id="servicoId" name="servicoId" class="form-select" required>
+            <option value="">Selecione</option>
+            <% servicos.forEach(servico => { %>
+            <option value="<%= servico.id %>"><%= servico.nome %> - R$ <%= servico.preco.toFixed(2).replace('.', ',') %> (<%= servico.duracao %>min)</option>
+            <% }); %>
+          </select>
+        </div>
+        <% } else { %>
+        <input type="hidden" id="servicoId" name="servicoId" value="reserva-livre">
+        <% } %>
+        <% if (loja.configuracoes.usaProfissionais && profissionais.length > 0) { %>
+        <div class="form-group">
+          <label for="profissionalId" class="form-label">Profissional</label>
+          <select id="profissionalId" name="profissionalId" class="form-select">
+            <option value="">Primeiro disponível</option>
+            <% profissionais.forEach(prof => { %>
+            <option value="<%= prof.id %>"><%= prof.nome %></option>
+            <% }); %>
+          </select>
+        </div>
+        <% } %>
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border-gray);">
+        <h3 style="margin-bottom: 1rem;">Escolha Data e Horário</h3>
+        <div class="form-group">
+          <label class="form-label required">Data</label>
+          <div id="calendario" style="max-width: 400px; margin: 0 auto;"></div>
+          <input type="hidden" id="data" name="data" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">Horário</label>
+          <div id="horariosContainer" style="text-align: center; padding: 2rem; color: var(--text-light);">Selecione uma data e serviço</div>
+          <input type="hidden" id="dataHora" name="dataHora" required>
+        </div>
+        <% if (loja.configuracoes.exibirObservacoes !== false) { %>
+        <div class="form-group">
+          <label for="observacoes" class="form-label">Observações</label>
+          <textarea id="observacoes" name="observacoes" class="form-textarea"></textarea>
+        </div>
+        <% } %>
+        <% if (loja.camposPersonalizados && loja.camposPersonalizados.length > 0) { %>
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border-gray);">
+        <h3 style="margin-bottom: 1rem;">Informações Adicionais</h3>
+        <% loja.camposPersonalizados.forEach((campo, index) => { %>
+        <div class="form-group">
+          <label for="campo_<%= campo.id %>" class="form-label <%= campo.obrigatorio ? 'required' : '' %>"><%= campo.pergunta %></label>
+          <% if (campo.tipo === 'texto') { %>
+            <input type="text" id="campo_<%= campo.id %>" name="campo_<%= campo.id %>" class="form-input" <%= campo.obrigatorio ? 'required' : '' %>>
+          <% } else if (campo.tipo === 'numero') { %>
+            <input type="number" id="campo_<%= campo.id %>" name="campo_<%= campo.id %>" class="form-input" <%= campo.obrigatorio ? 'required' : '' %>>
+          <% } else if (campo.tipo === 'simNao') { %>
+            <select id="campo_<%= campo.id %>" name="campo_<%= campo.id %>" class="form-select" <%= campo.obrigatorio ? 'required' : '' %>>
+              <option value="">Selecione</option>
+              <option value="sim">Sim</option>
+              <option value="nao">Não</option>
+            </select>
+          <% } else if (campo.tipo === 'selecao') { %>
+            <select id="campo_<%= campo.id %>" name="campo_<%= campo.id %>" class="form-select" <%= campo.obrigatorio ? 'required' : '' %>>
+              <option value="">Selecione</option>
+              <% campo.opcoes.forEach(opcao => { %>
+              <option value="<%= opcao %>"><%= opcao %></option>
+              <% }); %>
+            </select>
+          <% } %>
+        </div>
+        <% }); %>
+        <% } %>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="btnAgendar" disabled>Confirmar</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    const lojaId = '<%= loja.id %>';
+    const diasFuncionamento = <%= JSON.stringify(loja.configuracoes.diasFuncionamento) %>;
+    let mesAtual = new Date().getMonth();
+    let anoAtual = new Date().getFullYear();
+    let dataSelecionada = null;
+    const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'];
+
+    function renderizarCalendario() {
+      const primeiroDia = new Date(anoAtual, mesAtual, 1).getDay();
+      const ultimoDia = new Date(anoAtual, mesAtual + 1, 0).getDate();
+      const hoje = new Date(); hoje.setHours(0,0,0,0);
+      
+      let html = '<div class="calendario-header"><button type="button" onclick="mudarMes(-1)">←</button><div class="calendario-mes-ano">' + meses[mesAtual] + ' ' + anoAtual + '</div><button type="button" onclick="mudarMes(1)">→</button></div>';
+      html += '<div class="calendario-dias-semana">' + diasSemana.map(d => '<div>' + d + '</div>').join('') + '</div><div class="calendario-dias">';
+      
+      for (let i = 0; i < primeiroDia; i++) html += '<div class="calendario-dia outro-mes"></div>';
+      
+      for (let dia = 1; dia <= ultimoDia; dia++) {
+        const data = new Date(anoAtual, mesAtual, dia);
+        const dataStr = data.toISOString().split('T')[0];
+        const desabilitado = data < hoje || !diasFuncionamento.includes(data.getDay());
+        const selecionado = dataSelecionada === dataStr;
+        html += '<div class="calendario-dia ' + (desabilitado ? 'desabilitado' : '') + ' ' + (selecionado ? 'selecionado' : '') + '" ' + (!desabilitado ? 'onclick="selecionarData(\'' + dataStr + '\')"' : '') + '>' + dia + '</div>';
+      }
+      
+      html += '</div>';
+      document.getElementById('calendario').innerHTML = html;
+    }
+
+    window.mudarMes = function(dir) {
+      mesAtual += dir;
+      if (mesAtual > 11) { mesAtual = 0; anoAtual++; }
+      else if (mesAtual < 0) { mesAtual = 11; anoAtual--; }
+      renderizarCalendario();
+    };
+
+    window.selecionarData = function(dataStr) {
+      dataSelecionada = dataStr;
+      document.getElementById('data').value = dataStr;
+      renderizarCalendario();
+      document.getElementById('dataHora').value = '';
+      document.getElementById('btnAgendar').disabled = true;
+      carregarHorarios();
+    };
+
+    async function carregarHorarios() {
+      const data = document.getElementById('data').value;
+      const servicoId = document.getElementById('servicoId').value;
+      const profissionalSelect = document.getElementById('profissionalId');
+      const profissionalId = profissionalSelect ? profissionalSelect.value : '';
+      const container = document.getElementById('horariosContainer');
+
+      if (!data) {
+        container.innerHTML = '<p style="text-align:center;padding:2rem;color:var(--text-light)">Selecione uma data</p>';
+        return;
+      }
+
+      container.innerHTML = '<p style="text-align:center;padding:2rem">Carregando...</p>';
+
+      try {
+        const response = await fetch('/api/horarios-disponiveis/' + lojaId + '?data=' + data + '&servicoId=' + servicoId + '&profissionalId=' + profissionalId);
+        const dados = await response.json();
+
+        if (dados.horarios.length === 0) {
+          container.innerHTML = '<p style="text-align:center;padding:2rem;color:var(--text-light)">Sem horários disponíveis</p>';
+          return;
+        }
+
+        let html = '<div class="horarios-grid">';
+        dados.horarios.forEach(h => {
+          html += '<button type="button" class="horario-btn" data-horario="' + h.dataHora + '">' + h.horario + '</button>';
+        });
+        html += '</div>';
+        container.innerHTML = html;
+
+        document.querySelectorAll('.horario-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.horario-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('dataHora').value = btn.dataset.horario;
+            document.getElementById('btnAgendar').disabled = false;
+          });
+        });
+      } catch (error) {
+        container.innerHTML = '<p style="text-align:center;padding:2rem;color:red">Erro ao carregar</p>';
+      }
+    }
+
+    document.getElementById('servicoId').addEventListener('change', () => {
+      document.getElementById('dataHora').value = '';
+      document.getElementById('btnAgendar').disabled = true;
+      if (dataSelecionada) carregarHorarios();
+    });
+
+    const profSelect = document.getElementById('profissionalId');
+    if (profSelect) {
+      profSelect.addEventListener('change', () => {
+        document.getElementById('dataHora').value = '';
+        document.getElementById('btnAgendar').disabled = true;
+        if (dataSelecionada) carregarHorarios();
+      });
+    }
+
+    renderizarCalendario();
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | Sistema de Agendamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/dashboard" class="logo"><%= lojaLogada.nome %></a>
+        <nav>
+          <ul class="nav-menu">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/agendamentos">Agendamentos</a></li>
+            <li><a href="/agendamentos/agenda/visualizar">Agenda</a></li>
+            <li><a href="/servicos" class="active">Serviços</a></li>
+            <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+            <li><a href="/profissionais">Profissionais</a></li>
+            <% } %>
+            <li><a href="/clientes">Clientes</a></li>
+            <li><a href="/configuracoes">Configurações</a></li>
+            <li><a href="/auth/logout" class="btn btn-outline btn-small">Sair</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="card">
+        <div class="card-header">
+          <h1 class="card-title"><%= servico ? 'Editar Serviço' : 'Novo Serviço' %></h1>
+          <a href="/servicos" class="btn btn-outline">Voltar</a>
+        </div>
+
+        <% if (erro) { %>
+        <div class="alert alert-error"><%= erro %></div>
+        <% } %>
+
+        <form method="POST" action="<%= servico ? '/servicos/' + servico.id : '/servicos' %>">
+          <div class="form-group">
+            <label for="nome" class="form-label required">Nome do Serviço</label>
+            <input type="text" id="nome" name="nome" class="form-input" value="<%= servico ? servico.nome : '' %>" required placeholder="Ex: Corte de Cabelo">
+          </div>
+
+          <div class="form-group">
+            <label for="descricao" class="form-label">Descrição</label>
+            <textarea id="descricao" name="descricao" class="form-textarea" placeholder="Descrição opcional"><%= servico ? servico.descricao : '' %></textarea>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label for="duracao" class="form-label required">Duração (minutos)</label>
+              <input type="number" id="duracao" name="duracao" class="form-input" value="<%= servico ? servico.duracao : '30' %>" min="5" step="5" required>
+            </div>
+
+            <div class="form-group">
+              <label for="preco" class="form-label required">Preço (R$)</label>
+              <input type="number" id="preco" name="preco" class="form-input" value="<%= servico ? servico.preco : '' %>" min="0" step="0.01" required placeholder="50.00">
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary"><%= servico ? 'Atualizar' : 'Cadastrar' %> Serviço</button>
+            <a href="/servicos" class="btn btn-outline">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Sistema de Agendamento</p>
+    </div>
+  </footer>
+</body>
+</html>

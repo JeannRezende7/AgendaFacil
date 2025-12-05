@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | Sistema de Agendamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/dashboard" class="logo"><%= lojaLogada.nome %></a>
+        <nav>
+          <ul class="nav-menu">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/agendamentos">Agendamentos</a></li>
+            <li><a href="/agendamentos/agenda/visualizar">Agenda</a></li>
+            <li><a href="/servicos">Serviços</a></li>
+            <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+            <li><a href="/profissionais">Profissionais</a></li>
+            <% } %>
+            <li><a href="/clientes">Clientes</a></li>
+            <li><a href="/configuracoes" class="active">Configurações</a></li>
+            <li><a href="/auth/logout" class="btn btn-outline btn-small">Sair</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="card">
+        <h1 class="card-title" style="margin-bottom: 2rem;">Configurações</h1>
+
+        <% if (sucesso) { %>
+        <div class="alert alert-success"><%= sucesso %></div>
+        <% } %>
+
+        <% if (erro) { %>
+        <div class="alert alert-error"><%= erro %></div>
+        <% } %>
+
+        <div style="border-bottom: 1px solid var(--border-gray); padding-bottom: 2rem; margin-bottom: 2rem;">
+          <h2 style="margin-bottom: 1rem;">Informações da Loja</h2>
+          <form method="POST" action="/configuracoes/loja">
+            <div class="form-group">
+              <label for="nome" class="form-label required">Nome da Loja</label>
+              <input type="text" id="nome" name="nome" class="form-input" value="<%= lojaLogada.nome %>" required>
+            </div>
+
+            <div class="form-group">
+              <label for="telefone" class="form-label required">Telefone</label>
+              <input type="tel" id="telefone" name="telefone" class="form-input" value="<%= lojaLogada.telefone %>" required>
+            </div>
+
+            <div class="form-group">
+              <label for="logo" class="form-label">URL da Logo</label>
+              <input type="url" id="logo" name="logo" class="form-input" value="<%= lojaLogada.logo || '' %>" placeholder="https://exemplo.com/logo.png">
+              <small style="color: var(--text-light); font-size: 0.75rem;">Cole o link da sua logo</small>
+            </div>
+
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label for="corPrimaria" class="form-label">Cor Primária</label>
+                <input type="color" id="corPrimaria" name="corPrimaria" class="form-input" value="<%= lojaLogada.corPrimaria || '#4F46E5' %>" style="height: 50px;">
+              </div>
+
+              <div class="form-group">
+                <label for="corSecundaria" class="form-label">Cor Secundária</label>
+                <input type="color" id="corSecundaria" name="corSecundaria" class="form-input" value="<%= lojaLogada.corSecundaria || '#10B981' %>" style="height: 50px;">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar Informações</button>
+          </form>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--border-gray); padding-bottom: 2rem; margin-bottom: 2rem;">
+          <h2 style="margin-bottom: 1rem;">Horários de Funcionamento</h2>
+          <form method="POST" action="/configuracoes/horarios">
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label for="horarioAbertura" class="form-label required">Horário de Abertura</label>
+                <input type="time" id="horarioAbertura" name="horarioAbertura" class="form-input" value="<%= lojaLogada.configuracoes.horarioAbertura %>" required>
+              </div>
+
+              <div class="form-group">
+                <label for="horarioFechamento" class="form-label required">Horário de Fechamento</label>
+                <input type="time" id="horarioFechamento" name="horarioFechamento" class="form-input" value="<%= lojaLogada.configuracoes.horarioFechamento %>" required>
+              </div>
+            </div>
+
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label for="intervaloAtendimento" class="form-label required">Intervalo entre Atendimentos (min)</label>
+                <input type="number" id="intervaloAtendimento" name="intervaloAtendimento" class="form-input" value="<%= lojaLogada.configuracoes.intervaloAtendimento %>" min="5" step="5" required>
+              </div>
+
+              <div class="form-group">
+                <label for="tempoBuffer" class="form-label">Tempo de Preparação (min)</label>
+                <input type="number" id="tempoBuffer" name="tempoBuffer" class="form-input" value="<%= lojaLogada.configuracoes.tempoBuffer %>" min="0" step="5">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label required">Dias de Funcionamento</label>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem;">
+                <div class="form-checkbox">
+                  <input type="checkbox" id="dia0" name="diasFuncionamento" value="0" <%= lojaLogada.configuracoes.diasFuncionamento.includes(0) ? 'checked' : '' %>>
+                  <label for="dia0">Domingo</label>
+                </div>
+                <div class="form-checkbox">
+                  <input type="checkbox" id="dia1" name="diasFuncionamento" value="1" <%= lojaLogada.configuracoes.diasFuncionamento.includes(1) ? 'checked' : '' %>>
+                  <label for="dia1">Segunda</label>
+                </div>
+                <div class="form-checkbox">
+                  <input type="checkbox" id="dia2" name="diasFuncionamento" value="2" <%= lojaLogada.configuracoes.diasFuncionamento.includes(2) ? 'checked' : '' %>>
+                  <label for="dia2">Terça</label>
+                </div>
+                <div class="form-checkbox">
+                  <input type="checkbox" id="dia3" name="diasFuncionamento" value="3" <%= lojaLogada.configuracoes.diasFuncionamento.includes(3) ? 'checked' : '' %>>
+                  <label for="dia3">Quarta</label>
+                </div>
+                <div class="form-checkbox">
+                  <input type="checkbox" id="dia4" name="diasFuncionamento" value="4" <%= lojaLogada.configuracoes.diasFuncionamento.includes(4) ? 'checked' : '' %>>
+                  <label for="dia4">Quinta</label>
+                </div>
+                <div class="form-checkbox">
+                  <input type="checkbox" id="dia5" name="diasFuncionamento" value="5" <%= lojaLogada.configuracoes.diasFuncionamento.includes(5) ? 'checked' : '' %>>
+                  <label for="dia5">Sexta</label>
+                </div>
+                <div class="form-checkbox">
+                  <input type="checkbox" id="dia6" name="diasFuncionamento" value="6" <%= lojaLogada.configuracoes.diasFuncionamento.includes(6) ? 'checked' : '' %>>
+                  <label for="dia6">Sábado</label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar Horários</button>
+          </form>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--border-gray); padding-bottom: 2rem; margin-bottom: 2rem;">
+          <h2 style="margin-bottom: 1rem;">Campos Obrigatórios do Cliente</h2>
+          <form method="POST" action="/configuracoes/campos-cliente">
+            <p style="color: var(--text-light); margin-bottom: 1rem;">Selecione quais campos serão obrigatórios</p>
+
+            <div class="form-checkbox" style="margin-bottom: 0.75rem;">
+              <input type="checkbox" id="nomeObrigatorio" name="nomeObrigatorio" value="true" <%= lojaLogada.tipoCamposCliente.nome.obrigatorio ? 'checked' : '' %>>
+              <label for="nomeObrigatorio">Nome obrigatório</label>
+            </div>
+
+            <div class="form-checkbox" style="margin-bottom: 0.75rem;">
+              <input type="checkbox" id="emailObrigatorio" name="emailObrigatorio" value="true" <%= lojaLogada.tipoCamposCliente.email.obrigatorio ? 'checked' : '' %>>
+              <label for="emailObrigatorio">E-mail obrigatório</label>
+            </div>
+
+            <div class="form-checkbox" style="margin-bottom: 1.5rem;">
+              <input type="checkbox" id="telefoneObrigatorio" name="telefoneObrigatorio" value="true" <%= lojaLogada.tipoCamposCliente.telefone.obrigatorio ? 'checked' : '' %>>
+              <label for="telefoneObrigatorio">Telefone obrigatório</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar Configuração</button>
+          </form>
+        </div>
+
+        <div>
+          <h2 style="margin-bottom: 1rem;">Tipo de Negócio</h2>
+          
+          <div style="border: 1px solid var(--border-gray); border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem;">
+            <h3 style="margin-bottom: 1rem; font-size: 1rem;">Sistema de Serviços</h3>
+            <form method="POST" action="/configuracoes/servicos-config">
+              <p style="color: var(--text-light); margin-bottom: 1rem; font-size: 0.875rem;">
+                Para salões, barbearias, clínicas: oferece serviços predefinidos com preços
+              </p>
+              <div class="form-checkbox" style="margin-bottom: 1rem;">
+                <input type="checkbox" id="usaServicos" name="usaServicos" value="true" <%= lojaLogada.configuracoes.usaServicos !== false ? 'checked' : '' %>>
+                <label for="usaServicos">Usar sistema de serviços predefinidos</label>
+              </div>
+              <button type="submit" class="btn btn-primary btn-small">Salvar</button>
+            </form>
+          </div>
+
+          <div style="border: 1px solid var(--border-gray); border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem;">
+            <h3 style="margin-bottom: 1rem; font-size: 1rem;">Sistema de Profissionais</h3>
+            <form method="POST" action="/configuracoes/profissionais">
+              <p style="color: var(--text-light); margin-bottom: 1rem; font-size: 0.875rem;">
+                Defina se seu negócio trabalha com profissionais específicos (cada um tem sua agenda)
+              </p>
+              <div class="form-checkbox" style="margin-bottom: 1rem;">
+                <input type="checkbox" id="usaProfissionais" name="usaProfissionais" value="true" <%= lojaLogada.configuracoes.usaProfissionais ? 'checked' : '' %>>
+                <label for="usaProfissionais">Usar sistema de profissionais</label>
+              </div>
+              <button type="submit" class="btn btn-primary btn-small">Salvar</button>
+            </form>
+          </div>
+
+          <div style="border: 1px solid var(--border-gray); border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem;">
+            <h3 style="margin-bottom: 1rem; font-size: 1rem;">Campo de Observações</h3>
+            <form method="POST" action="/configuracoes/observacoes-config">
+              <p style="color: var(--text-light); margin-bottom: 1rem; font-size: 0.875rem;">
+                Exibir campo de observações na página de agendamento público
+              </p>
+              <div class="form-checkbox" style="margin-bottom: 1rem;">
+                <input type="checkbox" id="exibirObservacoes" name="exibirObservacoes" value="true" <%= lojaLogada.configuracoes.exibirObservacoes !== false ? 'checked' : '' %>>
+                <label for="exibirObservacoes">Mostrar campo de observações</label>
+              </div>
+              <button type="submit" class="btn btn-primary btn-small">Salvar</button>
+            </form>
+          </div>
+        </div>
+
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border-gray);">
+
+        <div>
+          <h2 style="margin-bottom: 1rem;">Campos Personalizados para Agendamento</h2>
+          <p style="color: var(--text-light); margin-bottom: 1.5rem; font-size: 0.875rem;">
+            Crie perguntas personalizadas para coletar informações específicas dos clientes. 
+            <br>Exemplo: "Tem crianças?", "Preferência de mesa", "Restrições alimentares", etc.
+          </p>
+
+          <% if (lojaLogada.camposPersonalizados && lojaLogada.camposPersonalizados.length > 0) { %>
+          <div style="margin-bottom: 2rem;">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">Campos Atuais:</h3>
+            <% lojaLogada.camposPersonalizados.forEach(campo => { %>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: var(--bg-gray); border-radius: 6px; margin-bottom: 0.5rem;">
+              <div>
+                <strong><%= campo.pergunta %></strong>
+                <% if (campo.obrigatorio) { %><span style="color: var(--danger-color); margin-left: 0.5rem;">*</span><% } %>
+                <br><small style="color: var(--text-light);">
+                  Tipo: 
+                  <% if (campo.tipo === 'texto') { %>Texto livre
+                  <% } else if (campo.tipo === 'numero') { %>Número
+                  <% } else if (campo.tipo === 'simNao') { %>Sim/Não
+                  <% } else if (campo.tipo === 'selecao') { %>Seleção: <%= campo.opcoes.join(', ') %>
+                  <% } %>
+                  <% if (campo.obrigatorio) { %> | Obrigatório<% } %>
+                </small>
+              </div>
+              <form method="POST" action="/configuracoes/campos-personalizados/remover/<%= campo.id %>" style="display: inline;">
+                <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Remover este campo?')">Remover</button>
+              </form>
+            </div>
+            <% }); %>
+          </div>
+          <% } %>
+
+          <div style="border: 1px solid var(--border-gray); border-radius: 8px; padding: 1.5rem; background: var(--bg-gray);">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">Adicionar Novo Campo</h3>
+            <form method="POST" action="/configuracoes/campos-personalizados/adicionar">
+              <div class="form-group">
+                <label for="pergunta" class="form-label required">Pergunta</label>
+                <input type="text" id="pergunta" name="pergunta" class="form-input" required placeholder="Ex: Tem crianças menores de 10 anos?">
+              </div>
+
+              <div class="form-group">
+                <label for="tipo" class="form-label required">Tipo de Resposta</label>
+                <select id="tipo" name="tipo" class="form-select" required onchange="toggleOpcoes(this.value)">
+                  <option value="texto">Texto livre</option>
+                  <option value="numero">Número</option>
+                  <option value="simNao">Sim/Não</option>
+                  <option value="selecao">Múltipla escolha</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="opcoesDiv" style="display: none;">
+                <label for="opcoes" class="form-label">Opções (separadas por vírgula)</label>
+                <input type="text" id="opcoes" name="opcoes" class="form-input" placeholder="Ex: Mesa no salão, Mesa na varanda, Mesa externa">
+                <small style="color: var(--text-light); font-size: 0.75rem;">Separe as opções por vírgula</small>
+              </div>
+
+              <div class="form-checkbox" style="margin-bottom: 1rem;">
+                <input type="checkbox" id="obrigatorio" name="obrigatorio" value="true">
+                <label for="obrigatorio">Campo obrigatório</label>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Adicionar Campo</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Sistema de Agendamento</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleOpcoes(tipo) {
+      document.getElementById('opcoesDiv').style.display = tipo === 'selecao' ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>

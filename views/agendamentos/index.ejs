@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | Sistema de Agendamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/dashboard" class="logo"><%= lojaLogada.nome %></a>
+        <nav>
+          <ul class="nav-menu">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/agendamentos" class="active">Agendamentos</a></li>
+            <li><a href="/agendamentos/agenda/visualizar">Agenda</a></li>
+            <li><a href="/servicos">Serviços</a></li>
+            <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+            <li><a href="/profissionais">Profissionais</a></li>
+            <% } %>
+            <li><a href="/clientes">Clientes</a></li>
+            <li><a href="/configuracoes">Configurações</a></li>
+            <li><a href="/auth/logout" class="btn btn-outline btn-small">Sair</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="card">
+        <div class="card-header">
+          <h1 class="card-title">Agendamentos</h1>
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            <form method="GET" action="/agendamentos" style="display: flex; gap: 0.5rem;">
+              <input type="date" name="data" class="form-input" value="<%= dataFiltro %>" style="width: auto;">
+              <button type="submit" class="btn btn-primary btn-small">Filtrar</button>
+            </form>
+            <a href="/agendamentos/agenda/visualizar" class="btn btn-secondary">Ver Agenda</a>
+          </div>
+        </div>
+
+        <% if (sucesso) { %>
+        <div class="alert alert-success"><%= sucesso %></div>
+        <% } %>
+
+        <% if (erro) { %>
+        <div class="alert alert-error"><%= erro %></div>
+        <% } %>
+
+        <% if (agendamentos.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state-icon">📅</div>
+            <p class="empty-state-text">Nenhum agendamento encontrado</p>
+          </div>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Data/Hora</th>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+                <th>Profissional</th>
+                <% } %>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% agendamentos.forEach(ag => { %>
+              <tr>
+                <td>
+                  <%= new Date(ag.dataHora).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) %>
+                  <br><small><%= new Date(ag.dataHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) %></small>
+                </td>
+                <td>
+                  <strong><%= ag.cliente.nome %></strong>
+                  <br><small style="color: var(--text-light);"><%= ag.cliente.telefone %></small>
+                </td>
+                <td><%= ag.servico ? ag.servico.nome : 'Reserva' %></td>
+                <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+                <td><%= ag.profissional ? ag.profissional.nome : '-' %></td>
+                <% } %>
+                <td>
+                  <% if (ag.status === 'confirmado') { %>
+                    <span class="badge badge-success">Confirmado</span>
+                  <% } else if (ag.status === 'concluido') { %>
+                    <span class="badge badge-success">Concluído</span>
+                  <% } else { %>
+                    <span class="badge badge-danger">Cancelado</span>
+                  <% } %>
+                </td>
+                <td><a href="/agendamentos/<%= ag.id %>" class="btn btn-outline btn-small">Ver</a></td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Sistema de Agendamento</p>
+    </div>
+  </footer>
+</body>
+</html>

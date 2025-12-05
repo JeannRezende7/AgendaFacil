@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | Sistema de Agendamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/dashboard" class="logo"><%= lojaLogada.nome %></a>
+        <nav>
+          <ul class="nav-menu">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/agendamentos">Agendamentos</a></li>
+            <li><a href="/agendamentos/agenda/visualizar">Agenda</a></li>
+            <li><a href="/servicos">Serviços</a></li>
+            <li><a href="/profissionais" class="active">Profissionais</a></li>
+            <li><a href="/clientes">Clientes</a></li>
+            <li><a href="/configuracoes">Configurações</a></li>
+            <li><a href="/auth/logout" class="btn btn-outline btn-small">Sair</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="card">
+        <div class="card-header">
+          <h1 class="card-title"><%= profissional ? 'Editar Profissional' : 'Novo Profissional' %></h1>
+          <a href="/profissionais" class="btn btn-outline">Voltar</a>
+        </div>
+
+        <% if (erro) { %>
+        <div class="alert alert-error"><%= erro %></div>
+        <% } %>
+
+        <form method="POST" action="<%= profissional ? '/profissionais/' + profissional.id : '/profissionais' %>">
+          <div class="form-group">
+            <label for="nome" class="form-label required">Nome</label>
+            <input type="text" id="nome" name="nome" class="form-input" value="<%= profissional ? profissional.nome : '' %>" required placeholder="Nome completo">
+          </div>
+
+          <div class="form-group">
+            <label for="especialidade" class="form-label">Especialidade</label>
+            <input type="text" id="especialidade" name="especialidade" class="form-input" value="<%= profissional ? profissional.especialidade : '' %>" placeholder="Ex: Cabelereiro, Manicure">
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary"><%= profissional ? 'Atualizar' : 'Cadastrar' %> Profissional</button>
+            <a href="/profissionais" class="btn btn-outline">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Sistema de Agendamento</p>
+    </div>
+  </footer>
+</body>
+</html>

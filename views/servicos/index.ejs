@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | Sistema de Agendamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/dashboard" class="logo"><%= lojaLogada.nome %></a>
+        <nav>
+          <ul class="nav-menu">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/agendamentos">Agendamentos</a></li>
+            <li><a href="/agendamentos/agenda/visualizar">Agenda</a></li>
+            <li><a href="/servicos" class="active">Serviços</a></li>
+            <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+            <li><a href="/profissionais">Profissionais</a></li>
+            <% } %>
+            <li><a href="/clientes">Clientes</a></li>
+            <li><a href="/configuracoes">Configurações</a></li>
+            <li><a href="/auth/logout" class="btn btn-outline btn-small">Sair</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="card">
+        <div class="card-header">
+          <h1 class="card-title">Serviços</h1>
+          <a href="/servicos/novo" class="btn btn-primary">Novo Serviço</a>
+        </div>
+
+        <% if (sucesso) { %>
+        <div class="alert alert-success"><%= sucesso %></div>
+        <% } %>
+
+        <% if (erro) { %>
+        <div class="alert alert-error"><%= erro %></div>
+        <% } %>
+
+        <% if (servicos.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state-icon">✂️</div>
+            <p class="empty-state-text">Nenhum serviço cadastrado</p>
+            <a href="/servicos/novo" class="btn btn-primary">Cadastrar Primeiro Serviço</a>
+          </div>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Duração</th>
+                <th>Preço</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% servicos.forEach(servico => { %>
+              <tr>
+                <td>
+                  <strong><%= servico.nome %></strong>
+                  <% if (servico.descricao) { %>
+                  <br><small style="color: var(--text-light);"><%= servico.descricao %></small>
+                  <% } %>
+                </td>
+                <td><%= servico.duracao %> minutos</td>
+                <td>R$ <%= servico.preco.toFixed(2).replace('.', ',') %></td>
+                <td>
+                  <div class="table-actions">
+                    <a href="/servicos/<%= servico.id %>/editar" class="btn btn-outline btn-small">Editar</a>
+                    <form method="POST" action="/servicos/<%= servico.id %>/deletar" style="display: inline;" onsubmit="return confirm('Tem certeza?');">
+                      <button type="submit" class="btn btn-danger btn-small">Excluir</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Sistema de Agendamento</p>
+    </div>
+  </footer>
+</body>
+</html>

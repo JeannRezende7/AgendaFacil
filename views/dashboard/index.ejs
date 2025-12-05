@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | Sistema de Agendamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/dashboard" class="logo"><%= lojaLogada.nome %></a>
+        <nav>
+          <ul class="nav-menu">
+            <li><a href="/dashboard" class="active">Dashboard</a></li>
+            <li><a href="/agendamentos">Agendamentos</a></li>
+            <li><a href="/agendamentos/agenda/visualizar">Agenda</a></li>
+            <li><a href="/servicos">Serviços</a></li>
+            <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+            <li><a href="/profissionais">Profissionais</a></li>
+            <% } %>
+            <li><a href="/clientes">Clientes</a></li>
+            <li><a href="/configuracoes">Configurações</a></li>
+            <li><a href="/auth/logout" class="btn btn-outline btn-small">Sair</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="card-header">
+        <h1 class="card-title">Bem-vindo, <%= lojaLogada.nome %>!</h1>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Agendamentos Hoje</div>
+          <div class="stat-value"><%= agendamentosHoje.length %></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Link de Agendamento</div>
+          <div style="margin-top: 1rem;">
+            <input type="text" class="form-input" readonly value="http://localhost:<%= process.env.PORT || 3000 %>/agendar/<%= lojaLogada.id %>" onclick="this.select()" style="font-size: 0.75rem;">
+            <small style="color: var(--text-light);">Compartilhe este link com seus clientes</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Agendamentos de Hoje</h2>
+          <a href="/agendamentos" class="btn btn-outline">Ver Todos</a>
+        </div>
+        
+        <% if (agendamentosHoje.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state-icon">📅</div>
+            <p class="empty-state-text">Nenhum agendamento para hoje</p>
+          </div>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+                <th>Profissional</th>
+                <% } %>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% agendamentosHoje.forEach(ag => { %>
+              <tr>
+                <td><%= new Date(ag.dataHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) %></td>
+                <td><%= ag.cliente.nome %></td>
+                <td><%= ag.servico.nome %></td>
+                <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+                <td><%= ag.profissional ? ag.profissional.nome : '-' %></td>
+                <% } %>
+                <td>
+                  <% if (ag.status === 'confirmado') { %>
+                    <span class="badge badge-success">Confirmado</span>
+                  <% } else if (ag.status === 'concluido') { %>
+                    <span class="badge badge-success">Concluído</span>
+                  <% } else { %>
+                    <span class="badge badge-danger">Cancelado</span>
+                  <% } %>
+                </td>
+                <td><a href="/agendamentos/<%= ag.id %>" class="btn btn-outline btn-small">Ver Detalhes</a></td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 style="margin-bottom: 1rem;">Ações Rápidas</h3>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <a href="/agendamentos/agenda/visualizar" class="btn btn-primary">Ver Agenda</a>
+            <a href="/servicos/novo" class="btn btn-secondary">Novo Serviço</a>
+            <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+            <a href="/profissionais/novo" class="btn btn-secondary">Novo Profissional</a>
+            <% } %>
+            <a href="/configuracoes" class="btn btn-outline">Configurações</a>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h3 style="margin-bottom: 1rem;">Dicas</h3>
+          <ul style="list-style: none; padding: 0; color: var(--text-light);">
+            <li style="margin-bottom: 0.75rem;">✅ Compartilhe o link nas redes sociais</li>
+            <li style="margin-bottom: 0.75rem;">✅ Configure seus horários</li>
+            <li style="margin-bottom: 0.75rem;">✅ Cadastre todos os serviços</li>
+            <li>✅ Personalize as cores</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Sistema de Agendamento</p>
+    </div>
+  </footer>
+</body>
+</html>

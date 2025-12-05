@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/public.css">
+  <style>
+    body {
+      background-color: <%= loja.corPrimaria || '#4F46E5' %>15;
+    }
+  </style>
+</head>
+<body>
+  <div class="sucesso-container">
+    <div class="sucesso-icon">✅</div>
+    <h1 class="sucesso-titulo">Agendamento Confirmado!</h1>
+    <p style="color: var(--text-light); margin-bottom: 2rem;">
+      Seu agendamento foi realizado com sucesso. Você receberá uma confirmação em breve.
+    </p>
+
+    <div class="sucesso-detalhes">
+      <div class="detalhe-item">
+        <span class="detalhe-label">Local:</span>
+        <span class="detalhe-valor"><%= loja.nome %></span>
+      </div>
+      
+      <div class="detalhe-item">
+        <span class="detalhe-label">Cliente:</span>
+        <span class="detalhe-valor"><%= cliente.nome %></span>
+      </div>
+      
+      <div class="detalhe-item">
+        <span class="detalhe-label">Serviço:</span>
+        <span class="detalhe-valor"><%= servico.nome %></span>
+      </div>
+      
+      <div class="detalhe-item">
+        <span class="detalhe-label">Data:</span>
+        <span class="detalhe-valor">
+          <%= new Date(agendamento.dataHora).toLocaleDateString('pt-BR', { 
+            day: '2-digit', 
+            month: 'long', 
+            year: 'numeric' 
+          }) %>
+        </span>
+      </div>
+      
+      <div class="detalhe-item">
+        <span class="detalhe-label">Horário:</span>
+        <span class="detalhe-valor">
+          <%= new Date(agendamento.dataHora).toLocaleTimeString('pt-BR', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+          }) %>
+        </span>
+      </div>
+      
+      <% if (agendamento.profissionalId) { %>
+      <div class="detalhe-item">
+        <span class="detalhe-label">Profissional:</span>
+        <span class="detalhe-valor"><%= agendamento.profissional.nome %></span>
+      </div>
+      <% } %>
+      
+      <div class="detalhe-item">
+        <span class="detalhe-label">Valor:</span>
+        <span class="detalhe-valor">R$ <%= servico.preco.toFixed(2).replace('.', ',') %></span>
+      </div>
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <p style="color: var(--text-light); font-size: 0.875rem;">
+        📞 Em caso de dúvidas, entre em contato: <%= loja.telefone %>
+      </p>
+    </div>
+
+    <a href="/agendar/<%= loja.id %>" class="btn btn-outline" style="margin-top: 2rem; display: inline-block;">
+      Fazer Novo Agendamento
+    </a>
+  </div>
+</body>
+</html>

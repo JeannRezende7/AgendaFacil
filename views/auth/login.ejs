@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | Sistema de Agendamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .auth-card {
+      background-color: white;
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+      margin: 1rem;
+    }
+    .auth-title {
+      font-size: 1.875rem;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 2rem;
+      color: var(--text-dark);
+    }
+    .auth-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: var(--text-light);
+    }
+    .auth-link a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1 class="auth-title">Login</h1>
+      
+      <% if (erro) { %>
+      <div class="alert alert-error"><%= erro %></div>
+      <% } %>
+      
+      <form method="POST" action="/auth/login">
+        <div class="form-group">
+          <label for="email" class="form-label required">E-mail</label>
+          <input type="email" id="email" name="email" class="form-input" required placeholder="seu@email.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="senha" class="form-label required">Senha</label>
+          <input type="password" id="senha" name="senha" class="form-input" required placeholder="••••••••">
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Entrar</button>
+      </form>
+      
+      <div class="auth-link">
+        Não tem uma conta? <a href="/auth/cadastro">Cadastre-se</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

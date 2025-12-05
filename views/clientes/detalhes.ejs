@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | Sistema de Agendamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/dashboard" class="logo"><%= lojaLogada.nome %></a>
+        <nav>
+          <ul class="nav-menu">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/agendamentos">Agendamentos</a></li>
+            <li><a href="/agendamentos/agenda/visualizar">Agenda</a></li>
+             <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+             <% } %>
+            <li><a href="/servicos">Serviços</a></li>
+            <% if (lojaLogada.configuracoes.usaProfissionais) { %>
+            <li><a href="/profissionais">Profissionais</a></li>
+            <% } %>
+            <li><a href="/clientes" class="active">Clientes</a></li>
+            <li><a href="/configuracoes">Configurações</a></li>
+            <li><a href="/auth/logout" class="btn btn-outline btn-small">Sair</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="card">
+        <div class="card-header">
+          <h1 class="card-title">Perfil do Cliente</h1>
+          <a href="/clientes" class="btn btn-outline">Voltar</a>
+        </div>
+
+        <% if (typeof sucesso !== 'undefined' && sucesso) { %>
+        <div class="alert alert-success"><%= sucesso %></div>
+        <% } %>
+
+        <div class="grid grid-2">
+          <div>
+            <h3 style="margin-bottom: 1rem;">Informações</h3>
+            <p><strong>Nome:</strong> <%= cliente.nome %></p>
+            <p><strong>Telefone:</strong> <%= cliente.telefone %></p>
+            <% if (cliente.email) { %>
+            <p><strong>E-mail:</strong> <%= cliente.email %></p>
+            <% } %>
+            <p><strong>Cliente desde:</strong> <%= new Date(cliente.criadoEm).toLocaleDateString('pt-BR') %></p>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom: 1rem;">Anotações</h3>
+            <form method="POST" action="/clientes/<%= cliente.id %>/anotacoes">
+              <div class="form-group">
+                <textarea name="anotacoes" class="form-textarea" placeholder="Adicione anotações sobre o cliente" style="min-height: 120px;"><%= cliente.anotacoes || '' %></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-small">Salvar Anotações</button>
+            </form>
+          </div>
+        </div>
+
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border-gray);">
+
+        <h3 style="margin-bottom: 1rem;">Histórico de Agendamentos</h3>
+        
+        <% if (agendamentos.length === 0) { %>
+          <p style="color: var(--text-light); text-align: center; padding: 2rem;">Nenhum agendamento encontrado</p>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Serviço</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% agendamentos.forEach(ag => { %>
+              <tr>
+                <td>
+                  <%= new Date(ag.dataHora).toLocaleDateString('pt-BR') %>
+                  <%= new Date(ag.dataHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) %>
+                </td>
+                <td><%= ag.servicoId %></td>
+                <td>
+                  <% if (ag.status === 'confirmado') { %>
+                    <span class="badge badge-warning">Confirmado</span>
+                  <% } else if (ag.status === 'concluido') { %>
+                    <span class="badge badge-success">Concluído</span>
+                  <% } else { %>
+                    <span class="badge badge-danger">Cancelado</span>
+                  <% } %>
+                </td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Sistema de Agendamento</p>
+    </div>
+  </footer>
+</body>
+</html>

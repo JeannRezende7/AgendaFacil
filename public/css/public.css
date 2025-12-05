@@ -1,0 +1,127 @@
+/* Estilos para página pública de agendamento */
+.agendar-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.loja-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.loja-logo {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 1rem;
+}
+
+.loja-nome {
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--primary-color);
+  margin-bottom: 0.5rem;
+}
+
+.loja-info {
+  color: var(--text-light);
+  font-size: 0.95rem;
+}
+
+/* Horários disponíveis */
+.horarios-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.horario-btn {
+  padding: 0.75rem;
+  border: 2px solid var(--border-gray);
+  border-radius: 8px;
+  background-color: var(--white);
+  cursor: pointer;
+  text-align: center;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.horario-btn:hover {
+  border-color: var(--primary-color);
+  background-color: var(--bg-gray);
+}
+
+.horario-btn.selected {
+  border-color: var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--white);
+}
+
+.horario-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Página de sucesso */
+.sucesso-container {
+  max-width: 600px;
+  margin: 3rem auto;
+  text-align: center;
+}
+
+.sucesso-icon {
+  font-size: 4rem;
+  color: var(--success-color);
+  margin-bottom: 1rem;
+}
+
+.sucesso-titulo {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: var(--text-dark);
+}
+
+.sucesso-detalhes {
+  background-color: var(--bg-gray);
+  padding: 1.5rem;
+  border-radius: 8px;
+  text-align: left;
+  margin: 2rem 0;
+}
+
+.detalhe-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-gray);
+}
+
+.detalhe-item:last-child {
+  border-bottom: none;
+}
+
+.detalhe-label {
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.detalhe-valor {
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+/* Responsivo */
+@media (max-width: 600px) {
+  .horarios-grid {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+  
+  .horario-btn {
+    padding: 0.5rem;
+    font-size: 0.875rem;
+  }
+}
